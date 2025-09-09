@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EparentJargalant – Statistic</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{
+      --bg:#0b1220; --card:#111a2b; --muted:#8ea0bd; --text:#e6eefb; --brand:#6ea8fe; --accent:#6ef3c5; --warn:#ffd479; --bad:#ff7a7a; --good:#5ee38b;
+      --border: #1f2a3d;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif; background:linear-gradient(180deg,#0a1020 0%, #0b1426 100%);
+      color:var(--text);
+    }
+    .container{max-width:1200px;margin:0 auto;padding:24px}
+    header{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px
+    }
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--accent));display:grid;place-items:center;color:#0b1220;font-weight:800}
+    h1{font-size:20px;margin:0}
+    .sub{color:var(--muted);font-size:12px;margin-top:2px}
+
+    .nav{display:flex;gap:8px;flex-wrap:wrap}
+    .tab{background:transparent;border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:12px;cursor:pointer}
+    .tab.active{background:var(--card);border-color:#2b3953}
+
+    .panel{margin-top:16px;display:none}
+    .panel.active{display:block}
+
+    .grid{display:grid;gap:16px}
+    @media(min-width:900px){
+      .grid.cols-3{grid-template-columns:2fr 1fr}
+    }
+
+    .card{background:rgba(17,26,43,0.8); border:1px solid var(--border); border-radius:16px;padding:16px;backdrop-filter: blur(8px)}
+    .card h3{margin:0 0 12px 0;font-size:16px}
+
+    .inputs{display:flex;gap:8px;flex-wrap:wrap}
+    input, select, textarea{background:#0f1726;border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:12px;outline:none}
+    input::placeholder, textarea::placeholder{color:#6b7b99}
+    textarea{min-height:80px;resize:vertical}
+    .btn{background:var(--brand); color:#0b1220; border:none; padding:10px 14px; border-radius:12px; cursor:pointer; font-weight:700}
+    .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+    .btn.warn{background:var(--warn);}
+    .btn.bad{background:var(--bad);}
+    .btn.good{background:var(--good);}
+
+    .kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    @media(min-width:700px){.kpi{grid-template-columns:repeat(4,1fr)}}
+    .kpi .item{border:1px dashed #20314e; padding:12px;border-radius:14px;background:linear-gradient(180deg,#0f1a2c, #0d1626)}
+    .kpi .item .label{color:var(--muted);font-size:12px}
+    .kpi .item .value{font-size:22px;font-weight:800;margin-top:6px}
+
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px 8px;border-bottom:1px solid #1b2740;text-align:left;font-size:14px}
+    th{color:#b8c6e3;font-weight:600}
+    tr:hover td{background:#0f182a}
+    .tag{font-size:12px;padding:3px 8px;border-radius:999px;display:inline-block}
+    .tag.ok{background:rgba(94,227,139,0.15); color:#86ffc0; border:1px solid rgba(94,227,139,0.35)}
+    .tag.late{background:rgba(255,212,121,0.15); color:#ffecb5; border:1px solid rgba(255,212,121,0.35)}
+    .tag.absent{background:rgba(255,122,122,0.15); color:#ffd0d0; border:1px solid rgba(255,122,122,0.35)}
+    .muted{color:var(--muted)}
+
+    .flex{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .spacer{flex:1}
+    .switch{display:inline-flex;align-items:center;gap:8px}
+    .switch input{display:none}
+    .switch .track{width:46px;height:28px;background:#0f1726;border:1px solid var(--border);border-radius:999px;position:relative;transition:.2s}
+    .switch .thumb{width:22px;height:22px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:.2s}
+    .switch input:checked + .track{background:linear-gradient(90deg,var(--accent),var(--brand));}
+    .switch input:checked + .track .thumb{left:22px}
+
+    .student-card{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}
+    .avatar{width:64px;height:64px;border-radius:14px;background:linear-gradient(135deg,#233559,#1a2741);display:grid;place-items:center;font-weight:800}
+    .small{font-size:12px;color:var(--muted)}
+    .pill{padding:4px 10px;border:1px solid var(--border);border-radius:999px}
+
+    .footer{margin-top:24px;color:#6d7da0;font-size:12px;text-align:center}
+    .hint{font-size:12px;color:#8ca0c7}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">EJ</div>
+        <div>
+          <h1>EparentJargalant — Статистик, хайлт & бүртгэл</h1>
+          <div class="sub">Эцэг эх, багш, сургуулийн уялдаа холбоог сайжруулах нэгэн цонх</div>
+        </div>
+      </div>
+      <nav class="nav" role="tablist">
+        <button class="tab active" data-tab="search">Хүүхэд хайх</button>
+        <button class="tab" data-tab="stats">Статистик</button>
+        <button class="tab" data-tab="input">Багшийн оруулга</button>
+        <button class="tab" data-tab="export">Экспорт</button>
+      </nav>
+    </header>
+
+    <!-- SEARCH PANEL -->
+    <section id="panel-search" class="panel active">
+      <div class="card">
+        <h3>Хүүхдийн регистрээр хайх</h3>
+        <div class="inputs">
+          <input id="regInput" placeholder="Регистрийн дугаар (жишээ: AB12345678)" style="min-width:260px">
+          <button class="btn" id="btnSearch">Хайх</button>
+          <button class="btn ghost" id="btnClear">Цэвэрлэх</button>
+          <span class="hint">Демо өгөгдөл агуулагдсан. Доорх PIN: <b>2025</b> (багш горимд)</span>
+        </div>
+      </div>
+
+      <div class="grid cols-3">
+        <div class="card" id="studentCard">
+          <h3>Сурагчийн танилцуулга</h3>
+          <div class="small">РД-гаар хайлт хийхэд мэдээлэл гарна</div>
+        </div>
+        <div class="card">
+          <h3>Товч KPI</h3>
+          <div class="kpi" id="kpiWrap">
+            <div class="item"><div class="label">Ирцийн хувь</div><div class="value" id="kpiAttendance">–</div></div>
+            <div class="item"><div class="label">Хоцролт (сар)</div><div class="value" id="kpiLate">–</div></div>
+            <div class="item"><div class="label">Таслалт (сар)</div><div class="value" id="kpiAbsent">–</div></div>
+            <div class="item"><div class="label">Даалгаврын гүйцэтгэл</div><div class="value" id="kpiHomework">–</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="flex">
+            <h3 style="margin-right:8px">Ирцийн бүртгэл</h3>
+            <span class="pill small" id="attendanceCount">0 мөр</span>
+            <div class="spacer"></div>
+            <input id="attFilter" placeholder="Сэдэв/хичээлээр шүүх…">
+          </div>
+          <div style="overflow:auto">
+            <table id="tblAttendance" aria-label="attendance table">
+              <thead><tr><th>Огноо</th><th>Хичээл</th><th>Төлөв</th><th>Минут</th><th>Багш</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="flex">
+            <h3>Багшийн тэмдэглэл</h3>
+            <span class="pill small" id="noteCount">0 мөр</span>
+            <div class="spacer"></div>
+            <input id="noteFilter" placeholder="Түлхүүр үгээр шүүх…">
+          </div>
+          <div style="overflow:auto">
+            <table id="tblNotes">
+              <thead><tr><th>Огноо</th><th>Хичээл</th><th>Тайлбар</th><th>Зэрэглэл</th><th>Багш</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="flex">
+            <h3>Гэрийн даалгавар</h3>
+            <span class="pill small" id="hwCount">0 мөр</span>
+            <div class="spacer"></div>
+            <input id="hwFilter" placeholder="Хичээл/түлхүүр үг…">
+          </div>
+          <div style="overflow:auto">
+            <table id="tblHW">
+              <thead><tr><th>Огноо</th><th>Хичээл</th><th>Төлөв</th><th>Оноо</th><th>Багш</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATS PANEL -->
+    <section id="panel-stats" class="panel">
+      <div class="grid">
+        <div class="card">
+          <div class="flex"><h3>Сурагчийн статистик график</h3><div class="spacer"></div>
+            <select id="metricSelect">
+              <option value="attendance">Ирцийн хувь (өдөр)</option>
+              <option value="late">Хоцролт (минут, өдөр)</option>
+              <option value="absent">Таслалт (тоо, өдөр)</option>
+              <option value="homework">Даалгавар гүйцэтгэл (%)</option>
+            </select>
+          </div>
+          <canvas id="chart" height="120"></canvas>
+        </div>
+
+        <div class="card">
+          <h3>Анги/сургуулийн агрегат</h3>
+          <div class="kpi">
+            <div class="item"><div class="label">Дундаж ирц</div><div class="value" id="aggAttendance">–</div></div>
+            <div class="item"><div class="label">Дундаж хоцролт (мин)</div><div class="value" id="aggLate">–</div></div>
+            <div class="item"><div class="label">Дундаж таслалт</div><div class="value" id="aggAbsent">–</div></div>
+            <div class="item"><div class="label">Даалгавар дундаж</div><div class="value" id="aggHW">–</div></div>
+          </div>
+          <div class="hint" style="margin-top:8px">Эдгээр нь демо өгөгдөл дээр тооцоологдсон бөгөөд бодит нэгдсэн сан холбогдоход автоматаар солигдоно.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INPUT PANEL (TEACHER) -->
+    <section id="panel-input" class="panel">
+      <div class="card">
+        <div class="flex">
+          <h3>Багшийн өгөгдөл оруулах</h3>
+          <div class="spacer"></div>
+          <label class="switch">
+            <input type="checkbox" id="modeTeacher">
+            <span class="track"><span class="thumb"></span></span>
+          </label>
+          <span class="small">Багш горим</span>
+        </div>
+        <div id="teacherLock" class="small" style="margin-top:10px">
+          <div class="inputs">
+            <input id="pin" placeholder="PIN (2025)">
+            <button class="btn" id="unlock">Нээх</button>
+            <span class="hint">Энэ нь зөвхөн демо хамгаалалт. Бодит байдлаар SSO/LDAP ашиглана.</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="teacherForms" style="display:none" class="grid">
+        <div class="card">
+          <h3>Ирц нэмэх</h3>
+          <div class="inputs">
+            <input id="fReg1" placeholder="РД">
+            <input id="fDate1" type="date">
+            <input id="fSubject1" placeholder="Хичээл">
+            <select id="fStatus1">
+              <option value="present">Ирсэн</option>
+              <option value="late">Хоцорсон</option>
+              <option value="absent">Тасалсан</option>
+            </select>
+            <input id="fMinutes1" type="number" min="0" placeholder="Хоцорсон минут">
+            <input id="fTeacher1" placeholder="Багш">
+            <button class="btn good" id="addAttendance">Хадгалах</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Тэмдэглэл нэмэх</h3>
+          <div class="inputs">
+            <input id="fReg2" placeholder="РД">
+            <input id="fDate2" type="date">
+            <input id="fSubject2" placeholder="Хичээл">
+            <select id="fLevel2">
+              <option>Анхааруулга</option>
+              <option>Дэмжлэг хэрэгтэй</option>
+              <option>Сайн оролцлоо</option>
+            </select>
+            <input id="fTeacher2" placeholder="Багш">
+          </div>
+          <textarea id="fNote2" placeholder="Тайлбар"></textarea>
+          <div style="margin-top:8px"><button class="btn good" id="addNote">Хадгалах</button></div>
+        </div>
+
+        <div class="card">
+          <h3>Гэрийн даалгавар нэмэх</h3>
+          <div class="inputs">
+            <input id="fReg3" placeholder="РД">
+            <input id="fDate3" type="date">
+            <input id="fSubject3" placeholder="Хичээл">
+            <select id="fStatus3">
+              <option>Гүйцэтгэсэн</option>
+              <option>Дутуу</option>
+              <option>Гүйцэтгээгүй</option>
+            </select>
+            <input id="fScore3" type="number" min="0" max="100" placeholder="Оноо (%)">
+            <input id="fTeacher3" placeholder="Багш">
+            <button class="btn good" id="addHW">Хадгалах</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Засвар & тусламж</h3>
+          <div class="inputs">
+            <button class="btn warn" id="seedBtn">Демо өгөгдөл сэргээх</button>
+            <button class="btn bad" id="wipeBtn">Бүх өгөгдөл арилгах</button>
+          </div>
+          <div class="hint" style="margin-top:8px">Бүх мэдээлэл таны браузерын <b>LocalStorage</b>-д хадгалагдаж байна.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPORT PANEL -->
+    <section id="panel-export" class="panel">
+      <div class="card">
+        <h3>Өгөгдөл экспорт</h3>
+        <div class="inputs">
+          <input id="regExport" placeholder="РД">
+          <button class="btn" id="btnExportCSV">CSV татах</button>
+          <button class="btn ghost" id="btnExportJSON">JSON татах</button>
+          <span class="hint">Сонгосон сурагчийн ирц, тэмдэглэл, даалгаврыг нэг дор гаргана.</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">© 2025 EparentJargalant • Demo statistic page (HTML/CSS/JS single-file)</div>
+  </div>
+
+  <script>
+  // ======= Demo data & storage helpers =======
+  const KEY = 'ej_db_v1';
+  const db = () => JSON.parse(localStorage.getItem(KEY) || '{}');
+  const save = (d) => localStorage.setItem(KEY, JSON.stringify(d));
+
+  function seedDemo(){
+    const data = {
+      students: {
+        'AB12345678': { id:'AB12345678', name:'Бат-Эрдэнэ Ганзориг', grade:'7', class:'Б', phone:'+976-99112233', guardian:'Ганзориг', homeroom:'Э. Оюун-Эрдэнэ' },
+        'CD87654321': { id:'CD87654321', name:'Одгэрэл Энхжин', grade:'8', class:'А', phone:'+976-88119922', guardian:'Энхжин', homeroom:'Б. Золбоо' },
+        'EF11223344': { id:'EF11223344', name:'Тэмүүлэн Мөнхтулга', grade:'6', class:'В', phone:'+976-99001122', guardian:'Мөнхтулга', homeroom:'Д. Ариун' }
+      },
+      attendance: [
+        {reg:'AB12345678', date:'2025-09-01', subject:'Математик', status:'present', minutes:0, teacher:'П. Энхдөл'},
+        {reg:'AB12345678', date:'2025-09-02', subject:'Монгол хэл', status:'late', minutes:8, teacher:'Л. Намуун'},
+        {reg:'AB12345678', date:'2025-09-03', subject:'Түүх', status:'absent', minutes:0, teacher:'Б. Золбоо'},
+        {reg:'AB12345678', date:'2025-09-03', subject:'Газарзүй', status:'present', minutes:0, teacher:'С. Хүлэг'},
+        {reg:'CD87654321', date:'2025-09-01', subject:'Физик', status:'present', minutes:0, teacher:'Д. Ариун'},
+        {reg:'EF11223344', date:'2025-09-02', subject:'Биологи', status:'late', minutes:5, teacher:'Д. Ариун'}
+      ],
+      notes: [
+        {reg:'AB12345678', date:'2025-09-02', subject:'Монгол хэл', level:'Анхааруулга', note:'Цаг дээр анхаарал сарнисан', teacher:'Л. Намуун'},
+        {reg:'AB12345678', date:'2025-09-03', subject:'Түүх', level:'Дэмжлэг хэрэгтэй', note:'Дасгал ажил дутуу', teacher:'Б. Золбоо'},
+        {reg:'CD87654321', date:'2025-09-01', subject:'Физик', level:'Сайн оролцлоо', note:'Идэвхтэй оролцсон', teacher:'Д. Ариун'}
+      ],
+      homework: [
+        {reg:'AB12345678', date:'2025-09-01', subject:'Математик', status:'Гүйцэтгэсэн', score:92, teacher:'П. Энхдөл'},
+        {reg:'AB12345678', date:'2025-09-03', subject:'Түүх', status:'Дутуу', score:55, teacher:'Б. Золбоо'},
+        {reg:'CD87654321', date:'2025-09-01', subject:'Физик', status:'Гүйцэтгэсэн', score:88, teacher:'Д. Ариун'}
+      ]
+    };
+    save(data);
+  }
+
+  if(!localStorage.getItem(KEY)) seedDemo();
+
+  // ======= UI helpers =======
+  const $ = (s,root=document) => root.querySelector(s);
+  const $$ = (s,root=document) => Array.from(root.querySelectorAll(s));
+
+  function fmtStatus(s){
+    if(s==='present') return '<span class="tag ok">Ирсэн</span>';
+    if(s==='late') return '<span class="tag late">Хоцорсон</span>';
+    if(s==='absent') return '<span class="tag absent">Таслалт</span>';
+    return s;
+  }
+
+  function fillStudentCard(st){
+    const el = $('#studentCard');
+    if(!st){ el.innerHTML = '<h3>Сурагчийн танилцуулга</h3><div class="small">Илэрц олдсонгүй</div>'; return; }
+    el.innerHTML = `
+      <h3>Сурагчийн танилцуулга</h3>
+      <div class="student-card">
+        <div class="avatar">${st.name.split(' ').map(x=>x[0]).join('')}</div>
+        <div>
+          <div style="font-weight:700">${st.name}</div>
+          <div class="small">Регистр: <b>${st.id}</b></div>
+          <div class="small">Анги: ${st.grade}-${st.class} • Анги удирдсан: ${st.homeroom}</div>
+          <div class="small">Эцэг эх/харгалзагч: ${st.guardian} • Утас: ${st.phone}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderTables(reg){
+    const d = db();
+    const att = d.attendance.filter(x=>x.reg===reg);
+    const notes = d.notes.filter(x=>x.reg===reg);
+    const hw = d.homework.filter(x=>x.reg===reg);
+
+    // KPI
+    const present = att.filter(a=>a.status==='present').length;
+    const late = att.filter(a=>a.status==='late').length;
+    const absent = att.filter(a=>a.status==='absent').length;
+    const total = att.length || 1;
+    $('#kpiAttendance').textContent = Math.round((present/total)*100)+'%';
+    $('#kpiLate').textContent = late+'';
+    $('#kpiAbsent').textContent = absent+'';
+    const done = hw.filter(h=>h.status==='Гүйцэтгэсэн').length;
+    $('#kpiHomework').textContent = (hw.length?Math.round(done/hw.length*100):0)+'%';
+
+    // Attendance table
+    const tbodyA = $('#tblAttendance tbody');
+    tbodyA.innerHTML = '';
+    att.forEach(r=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${r.date}</td><td>${r.subject}</td><td>${fmtStatus(r.status)}</td><td>${r.minutes||0}</td><td>${r.teacher}</td>`;
+      tbodyA.appendChild(tr);
+    });
+    $('#attendanceCount').textContent = att.length + ' мөр';
+
+    // Notes table
+    const tbodyN = $('#tblNotes tbody');
+    tbodyN.innerHTML = '';
+    notes.forEach(r=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${r.date}</td><td>${r.subject}</td><td>${r.note}</td><td>${r.level}</td><td>${r.teacher}</td>`;
+      tbodyN.appendChild(tr);
+    });
+    $('#noteCount').textContent = notes.length + ' мөр';
+
+    // Homework table
+    const tbodyH = $('#tblHW tbody');
+    tbodyH.innerHTML = '';
+    hw.forEach(r=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${r.date}</td><td>${r.subject}</td><td>${r.status}</td><td>${r.score??''}</td><td>${r.teacher}</td>`;
+      tbodyH.appendChild(tr);
+    });
+    $('#hwCount').textContent = hw.length + ' мөр';
+
+    // Filters
+    $('#attFilter').oninput = (e)=>{
+      const q = e.target.value.toLowerCase();
+      $$('#tblAttendance tbody tr').forEach(tr=>{
+        tr.style.display = tr.textContent.toLowerCase().includes(q)?'':'';
+      })
+    }
+    $('#noteFilter').oninput = (e)=>{
+      const q = e.target.value.toLowerCase();
+      $$('#tblNotes tbody tr').forEach(tr=>{
+        tr.style.display = tr.textContent.toLowerCase().includes(q)?'':'';
+      })
+    }
+    $('#hwFilter').oninput = (e)=>{
+      const q = e.target.value.toLowerCase();
+      $$('#tblHW tbody tr').forEach(tr=>{
+        tr.style.display = tr.textContent.toLowerCase().includes(q)?'':'';
+      })
+    }
+
+    // Stats chart data (per date)
+    currentReg = reg;
+    updateChart();
+    updateAggregates();
+  }
+
+  // ======= Tabs =======
+  $$('.tab').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      $$('.tab').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      $$('.panel').forEach(p=>p.classList.remove('active'));
+      $('#panel-'+btn.dataset.tab).classList.add('active');
+    })
+  })
+
+  // ======= Search =======
+  $('#btnSearch').onclick = ()=>{
+    const reg = ($('#regInput').value||'').trim();
+    const d = db();
+    const st = d.students?.[reg];
+    fillStudentCard(st);
+    renderTables(reg);
+  }
+  $('#btnClear').onclick = ()=>{
+    $('#regInput').value='';
+    fillStudentCard(null);
+    ['tblAttendance','tblNotes','tblHW'].forEach(id=>$('#'+id+' tbody').innerHTML='');
+    $('#kpiAttendance').textContent = $('#kpiLate').textContent = $('#kpiAbsent').textContent = $('#kpiHomework').textContent = '–';
+  }
+
+  // ======= Teacher mode (demo PIN) =======
+  $('#modeTeacher').addEventListener('change', (e)=>{
+    if(e.target.checked){ $('#teacherLock').style.display='block'; }
+    else { $('#teacherLock').style.display='block'; $('#teacherForms').style.display='none'; }
+  })
+  $('#unlock').onclick = ()=>{
+    if($('#pin').value==='2025'){
+      $('#teacherForms').style.display='grid';
+      $('#teacherLock').style.display='none';
+    }else{ alert('PIN буруу'); }
+  }
+
+  // ======= Add records =======
+  $('#addAttendance').onclick = ()=>{
+    const d = db();
+    const reg=$('#fReg1').value.trim();
+    if(!reg) return alert('РД шаардлагатай');
+    (d.attendance ||= []).push({
+      reg, date:$('#fDate1').value||new Date().toISOString().slice(0,10),
+      subject:$('#fSubject1').value||'Хичээл', status:$('#fStatus1').value, minutes:parseInt($('#fMinutes1').value||0), teacher:$('#fTeacher1').value||'Багш'
+    });
+    save(d); alert('Ирц хадгалагдлаа');
+    if(currentReg===reg) renderTables(reg);
+  }
+  $('#addNote').onclick = ()=>{
+    const d = db();
+    const reg=$('#fReg2').value.trim(); if(!reg) return alert('РД шаардлагатай');
+    (d.notes ||= []).push({reg, date:$('#fDate2').value||new Date().toISOString().slice(0,10), subject:$('#fSubject2').value||'Хичээл', level:$('#fLevel2').value, note:$('#fNote2').value||'', teacher:$('#fTeacher2').value||'Багш'});
+    save(d); alert('Тэмдэглэл хадгалагдлаа');
+    if(currentReg===reg) renderTables(reg);
+  }
+  $('#addHW').onclick = ()=>{
+    const d = db();
+    const reg=$('#fReg3').value.trim(); if(!reg) return alert('ΡД шаардлагатай');
+    (d.homework ||= []).push({reg, date:$('#fDate3').value||new Date().toISOString().slice(0,10), subject:$('#fSubject3').value||'Хичээл', status:$('#fStatus3').value, score:parseInt($('#fScore3').value||0), teacher:$('#fTeacher3').value||'Багш'});
+    save(d); alert('Даалгавар хадгалагдлаа');
+    if(currentReg===reg) renderTables(reg);
+  }
+
+  // Utilities buttons
+  $('#seedBtn').onclick = ()=>{ if(confirm('Демо өгөгдлийг дахин ачаалах уу?')){ seedDemo(); if(currentReg) renderTables(currentReg); }}
+  $('#wipeBtn').onclick = ()=>{ if(confirm('Бүх өгөгдлийг устгах уу?')){ localStorage.removeItem(KEY); if(currentReg){ fillStudentCard(null); renderTables(currentReg); }}}
+
+  // ======= Export =======
+  function toCSV(rows){
+    const esc = (v)=>(''+(v??'')).replaceAll('"','""');
+    const head = Object.keys(rows[0]||{}).join(',');
+    const body = rows.map(r=>Object.values(r).map(esc).join(',')).join('\n');
+    return head+'\n'+body;
+  }
+  function download(name,content,type='text/plain'){
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([content],{type}));
+    a.download = name; a.click(); URL.revokeObjectURL(a.href);
+  }
+  $('#btnExportCSV').onclick = ()=>{
+    const reg = ($('#regExport').value||'').trim(); if(!reg) return alert('РД оруулна уу');
+    const d = db();
+    const rows = [
+      ...d.attendance.filter(x=>x.reg===reg).map(x=>({type:'attendance',...x})),
+      ...d.notes.filter(x=>x.reg===reg).map(x=>({type:'note',...x})),
+      ...d.homework.filter(x=>x.reg===reg).map(x=>({type:'homework',...x})),
+    ];
+    if(!rows.length) return alert('Мэдээлэл олдсонгүй');
+    download(`ej_${reg}.csv`, toCSV(rows), 'text/csv');
+  }
+  $('#btnExportJSON').onclick = ()=>{
+    const reg = ($('#regExport').value||'').trim(); if(!reg) return alert('РД оруулна уу');
+    const d = db();
+    const obj = {
+      student: d.students?.[reg] || null,
+      attendance: d.attendance.filter(x=>x.reg===reg),
+      notes: d.notes.filter(x=>x.reg===reg),
+      homework: d.homework.filter(x=>x.reg===reg)
+    };
+    if(!(obj.attendance.length+obj.notes.length+obj.homework.length)) return alert('Мэдээлэл олдсонгүй');
+    download(`ej_${reg}.json`, JSON.stringify(obj,null,2), 'application/json');
+  }
+
+  // ======= Aggregates & Chart =======
+  let currentReg = 'AB12345678'; // default for demo
+  let chart; // Chart.js instance
+
+  function groupByDate(arr){
+    const map = {};
+    arr.forEach(a=>{ (map[a.date] ||= []).push(a); });
+    return map;
+  }
+
+  function updateAggregates(){
+    const d = db();
+    const regs = Object.keys(d.students);
+    const agg = regs.map(r=>{
+      const att = d.attendance.filter(x=>x.reg===r);
+      const pres = att.filter(x=>x.status==='present').length;
+      const total = att.length||1;
+      const lateMin = att.filter(x=>x.status==='late').reduce((s,x)=>s+(x.minutes||0),0);
+      const abs = att.filter(x=>x.status==='absent').length;
+      const hw = d.homework.filter(x=>x.reg===r);
+      const done = hw.filter(x=>x.status==='Гүйцэтгэсэн').length;
+      return {att: Math.round(pres/total*100), late: Math.round(lateMin/Math.max(1,att.length)), abs, hw: Math.round(hw.length?done/hw.length*100:0)};
+    });
+    const avg = (k)=> Math.round(agg.reduce((s,x)=>s+x[k],0)/Math.max(1,agg.length));
+    document.getElementById('aggAttendance').textContent = avg('att')+'%';
+    document.getElementById('aggLate').textContent = avg('late')+'';
+    document.getElementById('aggAbsent').textContent = avg('abs')+'';
+    document.getElementById('aggHW').textContent = avg('hw')+'%';
+  }
+
+  function buildSeries(metric){
+    const d = db();
+    const att = d.attendance.filter(x=>x.reg===currentReg).sort((a,b)=>a.date.localeCompare(b.date));
+    const dates = [...new Set(att.map(a=>a.date))];
+    const m = groupByDate(att);
+    const vals = dates.map(dt=>{
+      const day = m[dt];
+      if(metric==='attendance'){
+        const pres = day.filter(x=>x.status==='present').length;
+        return Math.round(pres/day.length*100);
+      }
+      if(metric==='late'){
+        return day.filter(x=>x.status==='late').reduce((s,x)=>s+(x.minutes||0),0);
+      }
+      if(metric==='absent'){
+        return day.filter(x=>x.status==='absent').length;
+      }
+      if(metric==='homework'){
+        const hw = db().homework.filter(x=>x.reg===currentReg && x.date===dt);
+        const done = hw.filter(x=>x.status==='Гүйцэтгэсэн').length;
+        return hw.length? Math.round(done/hw.length*100) : 0;
+      }
+    });
+    return {labels: dates, data: vals};
+  }
+
+  function updateChart(){
+    const metric = document.getElementById('metricSelect').value;
+    const {labels, data} = buildSeries(metric);
+    const labelMap = {
+      attendance:'Ирцийн хувь', late:'Нийт хоцролт (мин)', absent:'Таслалт (тоо)', homework:'Даалгавар (%)'
+    };
+    if(chart){ chart.data.labels = labels; chart.data.datasets[0].data = data; chart.data.datasets[0].label = labelMap[metric]; chart.update(); return; }
+    const ctx = document.getElementById('chart').getContext('2d');
+    chart = new Chart(ctx, {
+      type:'line',
+      data:{ labels, datasets:[{ label: labelMap[metric], data, tension:.35, borderWidth:2, pointRadius:3 }]},
+      options:{
+        plugins:{ legend:{labels:{color:'#cfe0ff'}} },
+        scales:{ x:{ ticks:{color:'#9fb3d8'} , grid:{color:'#1b2740'}}, y:{ ticks:{color:'#9fb3d8'}, grid:{color:'#1b2740'} } }
+      }
+    });
+  }
+  document.getElementById('metricSelect').onchange = updateChart;
+
+  // Init default view for demo
+  (function init(){
+    const defaultReg = 'AB12345678';
+    document.getElementById('regInput').value = defaultReg; document.getElementById('regExport').value = defaultReg;
+    fillStudentCard(db().students[defaultReg]);
+    renderTables(defaultReg);
+  })();
+  </script>
+</body>
+</html>
